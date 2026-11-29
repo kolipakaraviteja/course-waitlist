@@ -81,7 +81,7 @@ The current controller exposes enrollment and drop endpoints only. There is no l
 
 - Ran `./mvnw -q test` in the current environment; it completed successfully.
 - Ran `./mvnw -q package` while reviewing the documented build command; it completed successfully.
-- At an intermediate snapshot, Surefire reported **44 tests, 0 failures, 0 errors, and 0 skipped**.
+- At an intermediate snapshot, Surefire reported **48 tests, 0 failures, 0 errors, and 0 skipped**.
 - After reverting startup seeding and cross-thread visibility changes, ran `./mvnw -q test`; the current suite completed successfully with **42 tests, 0 failures, 0 errors, and 0 skipped**.
 - The project declares Java 17 in `pom.xml`; the test run used Java 21.
 - A previous test attempt was blocked because the environment could not download Maven from Maven Central. The successful run above supersedes that earlier result for the current snapshot.
