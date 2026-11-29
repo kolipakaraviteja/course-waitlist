@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 
 import com.schwab.coursewaitlist.domain.CourseOffering;
 import com.schwab.coursewaitlist.domain.Learner;
+import com.schwab.coursewaitlist.dto.CourseRegistrationsResponse;
 import com.schwab.coursewaitlist.repository.RegistrationRepository;
 
 public class RegistrationService {
@@ -95,6 +96,16 @@ public class RegistrationService {
                 promoteWaitlistedLearners();
             }
             return dropped;
+        }
+    }
+
+    public CourseRegistrationsResponse getRegistrations() {
+        synchronized (registrationLock) {
+            return new CourseRegistrationsResponse(
+                    course.getCourseId(),
+                    course.getCapacity(),
+                    repository.getEnrolledLearners(),
+                    repository.getWaitlistedLearners());
         }
     }
 

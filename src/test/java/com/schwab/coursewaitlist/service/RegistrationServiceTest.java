@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import com.schwab.coursewaitlist.domain.CourseOffering;
 import com.schwab.coursewaitlist.domain.Learner;
+import com.schwab.coursewaitlist.dto.CourseRegistrationsResponse;
 import com.schwab.coursewaitlist.repository.InMemoryRegistrationRepository;
 
 class RegistrationServiceTest {
@@ -249,5 +251,29 @@ class RegistrationServiceTest {
         } finally {
             executor.shutdownNow();
         }
+    }
+
+    @Test
+    void returnsRegistrationSnapshotWithWaitlistInFifoOrder() {
+        InMemoryRegistrationRepository repository = new InMemoryRegistrationRepository();
+        repository.addLearner(new Learner("L001", true));
+        repository.addLearner(new Learner("L002", true));
+        repository.addLearner(new Learner("L003", true));
+        repository.addLearner(new Learner("L004", true));
+        repository.enroll("L001");
+        repository.enroll("L002");
+        repository.addToWaitlist("L003");
+        repository.addToWaitlist("L004");
+
+        RegistrationService service = new RegistrationService(
+                new CourseOffering("JAVA-101", 2),
+                repository);
+
+        CourseRegistrationsResponse registrations = service.getRegistrations();
+
+        assertEquals("JAVA-101", registrations.courseId());
+        assertEquals(2, registrations.capacity());
+        assertEquals(List.of("L001", "L002"), registrations.enrolledLearners());
+        assertEquals(List.of("L003", "L004"), registrations.waitlistedLearners());
     }
 }

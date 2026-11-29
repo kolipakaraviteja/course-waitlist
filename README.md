@@ -2,7 +2,7 @@
 
 A Spring Boot course-registration assessment demonstrating capacity-limited enrollment, prerequisite checks, FIFO waitlisting, automatic promotion after a drop, and in-memory state management.
 
-> **Implementation status:** The domain, service, repository, and unit tests cover the core registration rules. Ten sample learners are loaded at application startup. The HTTP API supports enrollment and drops, but does not yet expose learner creation or a registrations listing.
+> **Implementation status:** The domain, service, repository, and tests cover the core registration rules. Five demonstration learners are loaded at application startup. The HTTP API supports enrollment, drops, and course registration listings; it does not expose learner creation.
 
 ## Requirements
 
@@ -41,10 +41,8 @@ The application is configured with one course offering:
 | Course ID | `JAVA-101` |
 | Capacity | `2` |
 | State storage | In memory |
-| Startup learners | `L001` through `L010` |
-| Initial prerequisites | Complete for all ten learners |
 
-The course, capacity, and startup learner records are configured in `ApplicationConfig`. The Spring repository bean is a singleton shared by request threads. Learner records are held in a `ConcurrentHashMap`; enrollment and FIFO waitlist changes are coordinated by the service lock. Registration state is lost when the application stops or restarts.
+The course, capacity, and demonstration learners are configured in `ApplicationConfig`. Learners `L001` through `L004` have completed prerequisites; `L005` has not. Registration state is held in memory and is lost when the application stops or restarts. The enrolled and waitlisted lists are empty at startup.
 
 ## HTTP API
 
@@ -81,21 +79,42 @@ Example:
 curl -i -X POST http://localhost:8080/api/learners/L001/enroll
 ```
 
-The first two eligible learners can enroll in a fresh application instance; subsequent eligible learners are waitlisted in FIFO order. A learner ID not in the startup set returns `404`. There is currently no HTTP endpoint to create additional learners.
+The application seeds `L001` through `L005`, but does not create learner records through HTTP. For example, `L001` and `L002` can fill the course, after which eligible learners are added to the FIFO waitlist.
+
+### View course registrations
+
+```http
+GET /api/courses/{courseId}/registrations
+```
+
+The response contains the course ID, capacity, enrolled learner IDs, and waitlisted learner IDs in FIFO order. An unknown course ID returns `404 Not Found`.
+
+```bash
+curl -i http://localhost:8080/api/courses/JAVA-101/registrations
+```
+
+Example response after enrolling `L001` and `L002` and waitlisting `L003` and `L004`:
+
+```json
+{
+  "courseId": "JAVA-101",
+  "capacity": 2,
+  "enrolledLearners": ["L001", "L002"],
+  "waitlistedLearners": ["L003", "L004"]
+}
+```
 
 ### Drop an enrollment
 
 ```http
-DELETE /api/learners/{learnerId}/drop
+DELETE /api/learners/{learnerId}/enroll
 ```
 
 Dropping an enrolled learner returns `200 OK` with `true`. A missing enrollment returns `404 Not Found` with `false`. When a learner is dropped, the service attempts to promote the next eligible waitlisted learner.
 
 ```bash
-curl -i -X DELETE http://localhost:8080/api/learners/L001/drop
+curl -i -X DELETE http://localhost:8080/api/learners/L001/enroll
 ```
-
-There is no registrations-listing endpoint in the current controller.
 
 ## Registration rules and design
 
@@ -106,7 +125,6 @@ There is no registrations-listing endpoint in the current controller.
 - Duplicate enrollment and duplicate waitlist requests are rejected.
 - Dropping an enrolled learner triggers FIFO promotion. Promotion rechecks learner existence and prerequisites; ineligible entries are removed as they are processed.
 - The service synchronizes compound registration, drop, and promotion operations with a shared lock. This protects a single service instance in one JVM, not multiple application instances.
-- The learner map is a `ConcurrentHashMap`, so lookups and additions are safe across threads; prerequisite state is volatile so changes are visible across threads.
 - SLF4J is used for service-level event and rejection logs.
 
 The main invariants are:
@@ -126,13 +144,10 @@ The main code layers are:
 
 ## Tests
 
-The JUnit 5 suite covers controller HTTP response mapping with standalone MockMvc, application startup and cross-thread learner visibility, and domain, repository, and service behavior, including FIFO ordering, duplicate prevention, prerequisite validation, promotion, and concurrent enrollment capacity. Run it with `./mvnw test`.
-
-The tests do not currently verify a complete learner-to-HTTP workflow. Learner creation and a registrations listing remain unimplemented; add endpoint tests if those routes are introduced.
+The JUnit 5 suite covers controller HTTP response mapping and registration-list serialization with standalone MockMvc, startup learner initialization, repository list snapshots and FIFO ordering, and service behavior including prerequisite validation, promotion, and concurrent enrollment capacity. Run it with `./mvnw test`.
 
 ## Potential next steps
 
 1. Add a learner-creation mechanism if learners need to be managed without changing startup configuration.
-2. Add a registrations endpoint that returns a defined response containing enrolled and waitlisted learners.
-3. Add full application integration tests for enrollment, dropping, promotion, and validation.
-4. If the application is extended beyond a single process, replace in-memory state and the local synchronization lock with persistent storage and appropriate cross-instance concurrency control.
+2. Add full application integration tests for enrollment, dropping, promotion, and validation.
+3. If the application is extended beyond a single process, replace in-memory state and the local synchronization lock with persistent storage and appropriate cross-instance concurrency control.

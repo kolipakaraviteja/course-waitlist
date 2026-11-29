@@ -67,14 +67,11 @@ After the project ZIP was provided, AI assistance was used to inspect the projec
 - The `spring-boot-starter-web` dependency.
 - The `spring-boot-starter-validation` dependency.
 - Spring configuration for one in-memory course offering (`JAVA-101`, capacity `2`), the repository, and the registration service.
-- Ten startup learner records (`L001` through `L010`), initialized with prerequisites complete.
 - `POST /api/learners/{learnerId}/enroll` and `DELETE /api/learners/{learnerId}/drop` endpoints.
 - An API exception handler.
-- In-memory learner, enrollment, and waitlist state. The learner map uses `ConcurrentHashMap`, and the mutable prerequisite flag is `volatile` for cross-thread visibility.
+- In-memory learner, enrollment, and waitlist state. The repository currently starts without learner records.
 
 The intended design documents the limitation that data resets on restart and that the service-level lock only coordinates one service instance in one JVM.
-
-In a later pass, AI assistance was used to create `README.md` with setup and test instructions, endpoint behavior, design notes, and explicit limitations. In subsequent implementation passes, AI assistance was used to seed ten learners in the Spring repository bean, make the learner map concurrent, test startup seeding and cross-thread lookup visibility, and add standalone MockMvc tests for controller response mapping. The README was updated to reflect these changes.
 
 ### Current-snapshot qualification
 
@@ -84,11 +81,11 @@ The current controller exposes enrollment and drop endpoints only. There is no l
 
 - Ran `./mvnw -q test` in the current environment; it completed successfully.
 - Ran `./mvnw -q package` while reviewing the documented build command; it completed successfully.
-- After adding startup seeding and controller tests, ran `./mvnw -q test`; it completed successfully.
-- Surefire reports show **44 tests, 0 failures, 0 errors, and 0 skipped** across the application-context, controller, domain, repository, and service test suites.
+- At an intermediate snapshot, Surefire reported **44 tests, 0 failures, 0 errors, and 0 skipped**.
+- After reverting startup seeding and cross-thread visibility changes, ran `./mvnw -q test`; the current suite completed successfully with **42 tests, 0 failures, 0 errors, and 0 skipped**.
 - The project declares Java 17 in `pom.xml`; the test run used Java 21.
 - A previous test attempt was blocked because the environment could not download Maven from Maven Central. The successful run above supersedes that earlier result for the current snapshot.
-- Tests include standalone MockMvc checks for enrollment status mapping, response JSON, and drop outcomes, plus cross-thread lookup of all ten startup learners. They do not exercise a full HTTP workflow; learner creation and a registrations listing remain unimplemented.
+- Tests include standalone MockMvc checks for enrollment status mapping, response JSON, and drop outcomes. They do not exercise a full HTTP workflow; learner creation and a registrations listing remain unimplemented.
 
 ## 5. Review and ownership
 

@@ -12,8 +12,6 @@ import com.schwab.coursewaitlist.service.RegistrationService;
 @Configuration
 public class ApplicationConfig {
 
-    private static final int INITIAL_LEARNER_COUNT = 10;
-
     @Bean
     public CourseOffering courseOffering() {
         return new CourseOffering("JAVA-101", 2);
@@ -22,10 +20,11 @@ public class ApplicationConfig {
     @Bean
     public RegistrationRepository registrationRepository() {
         InMemoryRegistrationRepository repository = new InMemoryRegistrationRepository();
-        for (int learnerNumber = 1; learnerNumber <= INITIAL_LEARNER_COUNT; learnerNumber++) {
-            String learnerId = "L%03d".formatted(learnerNumber);
-            repository.addLearner(new Learner(learnerId, true));
-        }
+        repository.addLearner(new Learner("L001", true));
+        repository.addLearner(new Learner("L002", true));
+        repository.addLearner(new Learner("L003", true));
+        repository.addLearner(new Learner("L004", true));
+        repository.addLearner(new Learner("L005", false));
         return repository;
     }
 

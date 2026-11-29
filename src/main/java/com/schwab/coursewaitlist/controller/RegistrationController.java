@@ -3,7 +3,15 @@ package com.schwab.coursewaitlist.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.schwab.coursewaitlist.domain.CourseOffering;
+import com.schwab.coursewaitlist.dto.CourseRegistrationsResponse;
 import com.schwab.coursewaitlist.service.EnrollmentResult;
 import com.schwab.coursewaitlist.service.RegistrationService;
 
@@ -12,10 +20,13 @@ import com.schwab.coursewaitlist.service.RegistrationService;
 public class RegistrationController {
 
     private final RegistrationService registrationService;
+    private final CourseOffering course;
 
     public RegistrationController(
-            RegistrationService registrationService) {
+            RegistrationService registrationService,
+            CourseOffering course) {
         this.registrationService = registrationService;
+        this.course = course;
     }
 
     @PostMapping("/learners/{learnerId}/enroll")
@@ -34,7 +45,7 @@ public class RegistrationController {
         return ResponseEntity.status(status).body(result);
     }
 
-    @DeleteMapping("/learners/{learnerId}/drop")
+    @DeleteMapping("/learners/{learnerId}/enroll")
     public ResponseEntity<Boolean> drop(
             @PathVariable String learnerId) {
 
@@ -43,5 +54,15 @@ public class RegistrationController {
         return dropped
                 ? ResponseEntity.ok(true)
                 : ResponseEntity.status(HttpStatus.NOT_FOUND).body(false);
+    }
+
+    @GetMapping("/courses/{courseId}/registrations")
+    public ResponseEntity<CourseRegistrationsResponse> registrations(
+            @PathVariable String courseId) {
+        if (!course.getCourseId().equals(courseId)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(registrationService.getRegistrations());
     }
 }

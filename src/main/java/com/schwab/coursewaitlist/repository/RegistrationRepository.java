@@ -1,8 +1,9 @@
 package com.schwab.coursewaitlist.repository;
 
-import com.schwab.coursewaitlist.domain.Learner;
-
+import java.util.List;
 import java.util.Optional;
+
+import com.schwab.coursewaitlist.domain.Learner;
 
 public interface RegistrationRepository {
 
@@ -14,6 +15,7 @@ public interface RegistrationRepository {
     boolean enroll(String learnerId);
     boolean drop(String learnerId);
     int getEnrolledCount();
+    List<String> getEnrolledLearners();
 
     boolean isWaitlisted(String learnerId);
     boolean addToWaitlist(String learnerId);
@@ -21,4 +23,5 @@ public interface RegistrationRepository {
     String removeNextWaitlistedLearner();
     int getWaitlistSize();
     boolean isWaitlistEmpty();
+    List<String> getWaitlistedLearners();
 }

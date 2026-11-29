@@ -2,7 +2,7 @@ package com.schwab.coursewaitlist.domain;
 public class Learner {
 
     private final String learnerId;
-    private volatile boolean prerequisitesCompleted;
+    private boolean prerequisitesCompleted;
 
     public Learner(String learnerId, boolean prerequisitesCompleted) {
         if (learnerId == null || learnerId.isBlank()) {

@@ -2,6 +2,7 @@ package com.schwab.coursewaitlist.domain;
 
 import java.util.LinkedHashSet;
 import java.util.Iterator;
+import java.util.List;
 
 public class Waitlist {
 
@@ -38,6 +39,10 @@ public class Waitlist {
 
     public int size() {
         return learners.size();
+    }
+
+    public List<String> getLearnersInOrder() {
+        return List.copyOf(learners);
     }
 
     private void validateLearnerId(String learnerId) {

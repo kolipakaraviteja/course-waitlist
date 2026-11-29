@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -148,6 +149,30 @@ class InMemoryRegistrationRepositoryTest {
     void returnsEmptyWhenLearnerDoesNotExist() {
         assertTrue(repository.findLearner("unknown-learner").isEmpty());
     }
+
+    @Test
+    void returnsEnrolledLearnerIds() {
+        repository.addLearner(new Learner("learner-1", true));
+        repository.addLearner(new Learner("learner-2", true));
+        repository.enroll("learner-1");
+        repository.enroll("learner-2");
+
+        List<String> enrolledLearners = repository.getEnrolledLearners();
+
+        assertEquals(List.of("learner-1", "learner-2"), enrolledLearners);
+    }
+
+    @Test
+    void returnsWaitlistedLearnerIdsInFifoOrder() {
+        repository.addLearner(new Learner("learner-1", true));
+        repository.addLearner(new Learner("learner-2", true));
+        repository.addLearner(new Learner("learner-3", true));
+        repository.addToWaitlist("learner-1");
+        repository.addToWaitlist("learner-2");
+        repository.addToWaitlist("learner-3");
+
+        assertEquals(
+                List.of("learner-1", "learner-2", "learner-3"),
+                repository.getWaitlistedLearners());
+    }
 }
-
-

@@ -1,19 +1,20 @@
 package com.schwab.coursewaitlist.repository;
 
-import java.util.HashSet;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 import com.schwab.coursewaitlist.domain.Learner;
 import com.schwab.coursewaitlist.domain.Waitlist;
 
 public class InMemoryRegistrationRepository implements RegistrationRepository  {
 
-    private final Map<String, Learner> learners = new ConcurrentHashMap<>();
+    private final Map<String, Learner> learners = new HashMap<>();
 
-    private final Set<String> enrolledLearners = new HashSet<>();
+    private final Set<String> enrolledLearners = new LinkedHashSet<>();
 
     private final Waitlist waitlist = new Waitlist();
 
@@ -59,6 +60,11 @@ public class InMemoryRegistrationRepository implements RegistrationRepository  {
     }
 
     @Override
+    public List<String> getEnrolledLearners() {
+        return List.copyOf(enrolledLearners);
+    }
+
+    @Override
     public boolean isWaitlisted(String learnerId) {
         return waitlist.contains(learnerId);
     }
@@ -91,5 +97,9 @@ public class InMemoryRegistrationRepository implements RegistrationRepository  {
     public boolean isWaitlistEmpty() {
         return waitlist.isEmpty();
     }
-    
+
+    @Override
+    public List<String> getWaitlistedLearners() {
+        return waitlist.getLearnersInOrder();
+    }
 }
